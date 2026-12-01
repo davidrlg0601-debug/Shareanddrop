@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teia</title>
+<style>
+:root{
+  --bg:#0a1112;--bg2:#101b1d;--surf:#142326;--line:#23393d;--tx:#e9f3f1;--mut:#86a3a0;
+  --ac:#3ee0b0;--ac2:#17b890;--err:#ff7a7a;color-scheme:dark;
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(120% 90% at 50% 40%,var(--bg2),var(--bg));color:var(--tx);overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{position:fixed;top:max(env(safe-area-inset-top),0px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.15rem;letter-spacing:.01em}
+.brand .lg{width:36px;height:36px;border-radius:12px;background:var(--surf);border:1px solid var(--line);display:grid;place-items:center;color:var(--ac)}
+.pill{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--surf);border:1px solid var(--line);font-size:.86rem;color:var(--mut);transition:color .3s,border-color .3s}
+.pill.on{color:var(--ac);border-color:#1f5a4c}
+.stage{position:absolute;left:50%;top:50%;width:min(96vw,74vh);aspect-ratio:1;transform:translate(-50%,-50%)}
+svg.web{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ring{fill:none;stroke:var(--line);stroke-width:.25;opacity:.7}
+.spoke{stroke:var(--line);stroke-width:.2;opacity:.55}
+.link{fill:none;stroke:var(--ac2);stroke-width:.45;stroke-linecap:round;stroke-dasharray:1.2 1.6;animation:flow 1.4s linear infinite}
+.mesh{fill:none;stroke:var(--ac2);stroke-width:.2;opacity:.35}
+@keyframes flow{to{stroke-dashoffset:-5.6}}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2;text-align:center}
+.core{position:relative;width:76px;height:76px;border-radius:26px;background:linear-gradient(145deg,var(--ac),var(--ac2));color:#052019;display:grid;place-items:center;box-shadow:0 10px 40px -10px rgba(62,224,176,.55)}
+.core .i{width:32px;height:32px}
+.core::before,.core::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--ac);opacity:0;animation:pulse 3.2s ease-out infinite}
+.core::after{animation-delay:1.6s}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.3);opacity:0}}
+.me{font-size:.82rem;color:var(--mut);max-width:180px}
+.me b{display:block;color:var(--tx);font-weight:600;font-size:.92rem}
+.node{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
+.card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 16px;min-width:112px;max-width:150px;border-radius:22px;background:var(--surf);
+  border:1px solid var(--line);cursor:pointer;animation:pop .6s cubic-bezier(.2,1.3,.4,1) both;transition:transform .35s cubic-bezier(.2,1.2,.4,1),border-color .25s,box-shadow .25s,background .25s}
+.card:hover,.card:focus-visible,.card.over{transform:translateY(-4px) scale(1.06);border-color:var(--ac);box-shadow:0 14px 34px -14px rgba(62,224,176,.55);outline:none}
+.card.over{background:#17342f}
+.card .ic{width:46px;height:46px;border-radius:16px;background:var(--bg2);display:grid;place-items:center;color:var(--ac);transition:background .25s,color .25s}
+.card:hover .ic,.card.over .ic{background:var(--ac);color:#052019}
+.card span{font-size:.82rem;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.empty{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(88vw,380px);text-align:center;color:var(--mut);font-size:.92rem;line-height:1.5;transition:opacity .5s}
+.empty.hide{opacity:0;pointer-events:none}
+.tray{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,92vw);display:flex;flex-direction:column;gap:10px;z-index:8}
+.tr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--surf);border:1px solid var(--line);box-shadow:0 18px 40px -18px #000;animation:up .45s cubic-bezier(.2,1,.3,1) both}
+@keyframes up{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.ti{width:40px;height:40px;border-radius:14px;background:var(--bg2);color:var(--ac);display:grid;place-items:center;flex:none}
+.tm{flex:1;min-width:0}
+.tm b{display:block;font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm small{display:block;color:var(--mut);font-size:.78rem;margin:2px 0 7px}
+.bar{height:5px;border-radius:9px;background:var(--bg2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--ac2),var(--ac));transition:width .25s ease}
+.tr.err .bar i{background:var(--err)}.tr.err small{color:var(--err)}
+.ta a,.ta button{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;border:0;background:var(--ac);color:#052019;font:600 .84rem inherit;font-family:inherit;text-decoration:none;cursor:pointer;transition:transform .2s,filter .2s}
+.ta a:hover,.ta button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.ta .x{padding:10px;background:var(--bg2);color:var(--mut)}
+@media (max-width:520px){.card{min-width:96px;padding:11px 12px}.card .ic{width:40px;height:40px}header{padding:14px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.3 2.5a1 1 0 0 1-.9 1.5H3.6a1 1 0 0 1-.9-1.5L4 16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 20 0M12 20h.01"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+
+<header>
+  <div class="brand"><div class="lg"><svg class="i"><use href="#i-web"/></svg></div>Teia</div>
+  <div class="pill" id="st"><svg class="i"><use href="#i-wifi"/></svg><span>A ligar</span></div>
+</header>
+
+<main class="stage" id="stage">
+  <svg class="web" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <g id="bg"></g>
+    <path class="mesh" id="mesh"/>
+    <path class="link" id="links"/>
+  </svg>
+  <div class="center">
+    <div class="core"><svg class="i"><use href="#i-wifi"/></svg></div>
+    <div class="me"><b id="myname"></b>Este dispositivo</div>
+  </div>
+</main>
+
+<p class="empty" id="empty">À procura de dispositivos. Abre esta página noutro dispositivo ligado à mesma rede.</p>
+<div class="tray" id="tray"></div>
+<input type="file" id="pick" multiple hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.3.4/dist/mqtt.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
+const ico=n=>{const s=document.createElementNS(NS,'svg');s.setAttribute('class','i');const u=document.createElementNS(NS,'use');u.setAttribute('href','#i-'+n);s.appendChild(u);return s};
+const rnd=()=>Math.random().toString(36).slice(2,10);
+const me={id:rnd(),kind:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'phone':'laptop'};
+me.name=(me.kind==='phone'?'Telemóvel ':'Computador ')+(100+Math.floor(Math.random()*900));
+$('#myname').textContent=me.name;
+
+/* fundo em teia */
+(()=>{const g=$('#bg');let h='';
+ [14,26,38,48].forEach(r=>h+=`<circle class="ring" cx="50" cy="50" r="${r}"/>`);
+ for(let i=0;i<12;i++){const a=i*Math.PI/6;h+=`<line class="spoke" x1="50" y1="50" x2="${50+48*Math.cos(a)}" y2="${50+48*Math.sin(a)}"/>`}
+ g.innerHTML=h})();
+
+/* estado */
+const peers=new Map(), els=new Map();
+let client,base,conns=new Map();
+function setStatus(on,txt){const p=$('#st');p.classList.toggle('on',on);p.querySelector('span').textContent=txt}
+function hash(s){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)}
+
+/* descoberta: dispositivos com o mesmo IP público ficam na mesma sala */
+async function init(){
+  let room='geral';
+  try{const r=await fetch('https://api.ipify.org?format=json');room=hash('teia-'+(await r.json()).ip)}catch{}
+  base='teia-v1/'+room;
+  client=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{clientId:'teia-'+me.id,reconnectPeriod:3000,
+    will:{topic:base+'/all',payload:JSON.stringify({t:'bye',id:me.id})}});
+  client.on('connect',()=>{client.subscribe([base+'/all',base+'/to/'+me.id]);hello();upStatus()});
+  client.on('offline',()=>setStatus(false,'Sem ligação'));
+  client.on('message',(t,b)=>{let m;try{m=JSON.parse(b)}catch{return}
+    if(t.endsWith('/all')){
+      if(m.id===me.id)return;
+      if(m.t==='hello'){const n=!peers.has(m.id);peers.set(m.id,{id:m.id,name:String(m.name||'Dispositivo').slice(0,40),kind:m.kind,seen:Date.now()});if(n){hello();render()}}
+      else if(m.t==='bye'){peers.delete(m.id);render()}
+    }else signal(m)});
+  setInterval(hello,4000);
+  setInterval(()=>{const lim=Date.now()-14000;let ch=false;peers.forEach((p,k)=>{if(p.seen<lim){peers.delete(k);ch=true}});if(ch)render()},3000);
+}
+function hello(){client&&client.connected&&client.publish(base+'/all',JSON.stringify({t:'hello',id:me.id,name:me.name,kind:me.kind}))}
+function upStatus(){const n=peers.size;setStatus(true,n?`${n} ${n===1?'dispositivo':'dispositivos'}`:'Ligado')}
+
+/* nós */
+function render(){
+  peers.forEach((p,id)=>{if(!els.has(id)){
+    const n=document.createElement('div');n.className='node';
+    const c=document.createElement('div');c.className='card';c.tabIndex=0;c.setAttribute('role','button');
+    const ic=document.createElement('div');ic.className='ic';ic.appendChild(ico(p.kind));
+    const sp=document.createElement('span');sp.textContent=p.name;
+    c.append(ic,sp);n.appendChild(c);$('#stage').appendChild(n);
+    c.onclick=()=>choose(id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(id)}};
+    c.ondragover=e=>{e.preventDefault();c.classList.add('over')};
+    c.ondragleave=()=>c.classList.remove('over');
+    c.ondrop=e=>{e.preventDefault();c.classList.remove('over');if(e.dataTransfer.files.length)sendFiles(id,[...e.dataTransfer.files])};
+    els.set(id,n)}});
+  els.forEach((n,id)=>{if(!peers.has(id)){n.remove();els.delete(id)}});
+  $('#empty').classList.toggle('hide',peers.size>0);upStatus();
+}
+let target=null;
+function choose(id){target=id;$('#pick').value='';$('#pick').click()}
+$('#pick').onchange=e=>{if(target&&e.target.files.length)sendFiles(target,[...e.target.files])};
+
+/* animação da teia */
+function frame(t){
+  const ids=[...els.keys()],n=ids.length,pts=[];
+  ids.forEach((id,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/n+t/1000*.06, r=n===1?30:(i%2?33:38)+Math.sin(t/1400+i*1.7)*1.6;
+    const x=50+r*Math.cos(a),y=50+r*Math.sin(a);pts.push([x,y]);
+    const el=els.get(id);el.style.left=x+'%';el.style.top=y+'%';
+  });
+  $('#links').setAttribute('d',pts.map(p=>`M50 50L${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(''));
+  $('#mesh').setAttribute('d',n>1?pts.map((p,i)=>{const q=pts[(i+1)%n];return `M${p[0].toFixed(2)} ${p[1].toFixed(2)}L${q[0].toFixed(2)} ${q[1].toFixed(2)}`}).join(''):'');
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* WebRTC */
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]};
+function sig(to,d){client.publish(base+'/to/'+to,JSON.stringify({from:me.id,...d}))}
+function mkpc(pid){
+  const pc=new RTCPeerConnection(ICE),c={pc,dc:null,q:[]};
+  pc.onicecandidate=e=>e.candidate&&sig(pid,{k:'ice',d:e.candidate});
+  pc.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(pc.connectionState)&&conns.get(pid)===c)conns.delete(pid)};
+  conns.set(pid,c);return c;
+}
+async function flush(c){for(const d of c.q.splice(0))try{await c.pc.addIceCandidate(d)}catch{}}
+async function signal(m){
+  let c=conns.get(m.from);
+  if(m.k==='offer'){
+    if(c)try{c.pc.close()}catch{}
+    c=mkpc(m.from);c.pc.ondatachannel=e=>receiver(e.channel,m.from);
+    await c.pc.setRemoteDescription(m.d);await flush(c);
+    const a=await c.pc.createAnswer();await c.pc.setLocalDescription(a);
+    sig(m.from,{k:'answer',d:c.pc.localDescription});
+  }else if(!c)return;
+  else if(m.k==='answer'){await c.pc.setRemoteDescription(m.d);await flush(c)}
+  else if(m.k==='ice'){c.pc.remoteDescription?c.pc.addIceCandidate(m.d).catch(()=>{}):c.q.push(m.d)}
+}
+function open(pid){
+  const ex=conns.get(pid);
+  if(ex&&ex.dc&&ex.dc.readyState==='open')return Promise.resolve(ex.dc);
+  const c=mkpc(pid),dc=c.pc.createDataChannel('f');dc.binaryType='arraybuffer';c.dc=dc;
+  return new Promise(async(ok,ko)=>{
+    const to=setTimeout(()=>ko(new Error('timeout')),15000);
+    dc.onopen=()=>{clearTimeout(to);ok(dc)};
+    const o=await c.pc.createOffer();await c.pc.setLocalDescription(o);
+    sig(pid,{k:'offer',d:c.pc.localDescription});
+  });
+}
+
+/* envio */
+async function sendFiles(pid,files){
+  const p=peers.get(pid);if(!p)return;
+  for(const f of files){
+    const t=addT({name:f.name,size:f.size,dir:'out',peer:p.name});
+    try{
+      const dc=await open(pid);
+      dc.send(JSON.stringify({name:f.name,size:f.size,type:f.type}));
+      dc.bufferedAmountLowThreshold=1<<20;
+      for(let o=0;o<f.size;o+=16384){
+        if(dc.bufferedAmount>4<<20)await new Promise(r=>dc.addEventListener('bufferedamountlow',r,{once:true}));
+        dc.send(await f.slice(o,o+16384).arrayBuffer());
+        upd(t,Math.min(o+16384,f.size));
+      }
+      done(t);
+    }catch{fail(t)}
+  }
+}
+
+/* receção */
+function receiver(dc,pid){
+  dc.binaryType='arraybuffer';let cur=null;
+  const fin=()=>{done(cur.t,URL.createObjectURL(new Blob(cur.parts,{type:cur.m.type})));cur=null};
+  dc.onmessage=e=>{
+    if(typeof e.data==='string'){
+      const m=JSON.parse(e.data);
+      cur={m,parts:[],got:0,t:addT({name:m.name,size:m.size,dir:'in',peer:(peers.get(pid)||{}).name||'Dispositivo'})};
+      if(!m.size)fin();
+    }else if(cur){
+      cur.parts.push(e.data);cur.got+=e.data.byteLength;upd(cur.t,cur.got);
+      if(cur.got>=cur.m.size)fin();
+    }
+  };
+}
+
+/* lista de transferências */
+const fmt=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':b<1073741824?(b/1048576).toFixed(1)+' MB':(b/1073741824).toFixed(2)+' GB';
+function addT(o){
+  const el=document.createElement('div');el.className='tr';
+  const ti=document.createElement('div');ti.className='ti';ti.appendChild(ico(o.dir==='in'?'download':'upload'));
+  const tm=document.createElement('div');tm.className='tm';
+  const b=document.createElement('b');b.textContent=o.name;
+  const s=document.createElement('small');s.textContent=(o.dir==='in'?'A receber de ':'A enviar para ')+o.peer;
+  const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('i');bar.appendChild(fill);
+  tm.append(b,s,bar);
+  const ta=document.createElement('div');ta.className='ta';
+  el.append(ti,tm,ta);$('#tray').appendChild(el);
+  return {el,s,fill,ta,o};
+}
+function upd(t,n){const p=t.o.size?n/t.o.size*100:100;t.fill.style.width=p+'%';t.s.textContent=`${Math.round(p)}% · ${fmt(n)} de ${fmt(t.o.size)}`}
+function closeBtn(t){const x=document.createElement('button');x.className='x';x.setAttribute('aria-label','Fechar');x.appendChild(ico('x'));
+  x.onclick=()=>{t.el.style.transition='opacity .25s, transform .25s';t.el.style.opacity=0;t.el.style.transform='translateY(14px)';setTimeout(()=>t.el.remove(),260)};return x}
+function done(t,url){
+  t.fill.style.width='100%';
+  if(url){
+    t.s.textContent='Recebido · '+fmt(t.o.size);
+    const a=document.createElement('a');a.href=url;a.download=t.o.name;a.append(ico('download'),'Transferir');
+    t.ta.append(a,closeBtn(t));
+  }else{
+    t.s.textContent='Enviado · '+fmt(t.o.size)+' · pronto para transferir no outro dispositivo';
+    t.ta.append(closeBtn(t));setTimeout(()=>t.el.isConnected&&t.ta.querySelector('.x').click(),6000);
+  }
+}
+function fail(t){t.el.classList.add('err');t.s.textContent='Falhou. Confirma que o outro dispositivo tem a página aberta.';t.ta.append(closeBtn(t))}
+
+init();
+</script>
+</body>
+</html>
